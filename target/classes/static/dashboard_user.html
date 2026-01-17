@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>User Dashboard | BankJCT</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <link rel="stylesheet" href="/css/bankjct-global.css" />
+</head>
+
+<body>
+  <script>
+    // ✅ DEMO MODE: no token needed for user
+    const role = localStorage.getItem("role");
+    const BALANCE_REFRESH_MS = 10000;
+    const OPS_REFRESH_MS = 15000;
+
+    // still prevent admin from entering user dashboard
+    if (role === "ADMIN") window.location.href = "/dashboard_admin.html";
+
+    // we identify user by username stored in localStorage
+    const usernameLS = localStorage.getItem("username");
+    if (!usernameLS) window.location.href = "/login.html";
+  </script>
+
+  <div class="dashboard-layout">
+
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <i class="fa-solid fa-building-columns"></i>
+        <span>BankJCT</span>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a href="#" class="nav-link active" onclick="setActive(this)">
+          <i class="fa-solid fa-house"></i>
+          <span>Overview</span>
+        </a>
+        <a href="#" class="nav-link" onclick="setActive(this)">
+          <i class="fa-solid fa-credit-card"></i>
+          <span>My Cards</span>
+        </a>
+        <a href="#" class="nav-link" onclick="setActive(this)">
+          <i class="fa-solid fa-chart-pie"></i>
+          <span>Analytics</span>
+        </a>
+        <a href="#" class="nav-link" onclick="setActive(this)">
+          <i class="fa-solid fa-gear"></i>
+          <span>Settings</span>
+        </a>
+        <a href="#logout" class="nav-link danger" onclick="confirmLogout(event)">
+          <i class="fa-solid fa-right-from-bracket"></i>
+          <span>Logout</span>
+        </a>
+      </nav>
+    </aside>
+
+    <main class="main-content">
+
+      <header class="top-navbar">
+        <button class="menu-toggle" onclick="toggleSidebar()">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+
+        <h2 style="font-size: 1.25rem; margin: 0;">Dashboard</h2>
+
+        <div class="navbar-right">
+          <div style="position: relative; cursor: pointer;">
+            <i class="fa-regular fa-bell" style="font-size: 1.2rem; color: var(--text-secondary);"></i>
+            <span style="position: absolute; top: -5px; right: -5px; width: 8px; height: 8px; background: var(--danger-color); border-radius: 50%;"></span>
+          </div>
+
+          <div class="user-profile">
+            <div style="text-align: right;">
+              <div id="userFullName" style="font-weight: 600; font-size: 0.9rem;">User</div>
+              <div style="font-size: 0.8rem; color: var(--text-secondary);">Member</div>
+            </div>
+            <div class="avatar" id="userAvatar">U</div>
+          </div>
+        </div>
+      </header>
+
+      <div class="content-body">
+
+        <div style="margin-bottom: 2rem;">
+          <h1 style="font-size: 1.75rem;">Welcome back!</h1>
+          <p style="color: var(--text-secondary);">Here's what's happening with your account today.</p>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem; margin-bottom: 2rem;">
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Total Balance</div>
+              <div style="width: 40px; height: 40px; background: rgba(59, 130, 246, 0.1); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--primary-color);">
+                <i class="fa-solid fa-wallet"></i>
+              </div>
+            </div>
+
+            <div id="balanceValueBig" style="font-size: 2.5rem; font-weight: 800; color: var(--text-primary); margin-bottom: 0.5rem; text-align: right;">
+              --.--
+            </div>
+
+            <div style="color: var(--accent-color); font-size: 0.9rem; font-weight: 500;">
+              <i class="fa-solid fa-circle-info"></i> Live balance from backend
+            </div>
+          </div>
+
+          <div class="bank-card">
+            <div class="chip"></div>
+            <div style="position: absolute; top: 1.5rem; right: 1.5rem; font-size: 1.5rem; font-weight: 700; font-style: italic;">VISA</div>
+            <div class="card-number">**** **** **** 1234</div>
+            <div class="card-footer">
+              <div>
+                <div class="label">Card Holder</div>
+                <div class="value" id="cardHolderName">User</div>
+              </div>
+              <div>
+                <div class="label">Expires</div>
+                <div class="value">12/28</div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- ✅ OPERATIONS LIST (Before Edit Profile) -->
+        <div class="card" style="margin-bottom: 1.5rem;">
+          <div class="card-header" style="display:flex; align-items:center; justify-content:space-between; gap:1rem;">
+            <div class="card-title">
+              <i class="fa-solid fa-clock-rotate-left"></i> Recent Operations
+            </div>
+
+            <button type="button" class="btn" style="padding: .5rem .9rem;" onclick="loadOperations()">
+              <i class="fa-solid fa-rotate"></i> Refresh
+            </button>
+          </div>
+
+          <div id="opsMeta" style="color: var(--text-secondary); font-size: .9rem; margin-bottom: .75rem;">
+            Loading operations...
+          </div>
+
+          <div id="opsTableWrap" style="overflow:auto;">
+            <table style="width:100%; border-collapse: collapse; min-width: 520px;">
+              <thead>
+                <tr style="text-align:left; color: var(--text-secondary); font-size: .85rem;">
+                  <th style="padding: .75rem; border-bottom: 1px solid rgba(148,163,184,.35);">#</th>
+                  <th style="padding: .75rem; border-bottom: 1px solid rgba(148,163,184,.35);">Type</th>
+                  <th style="padding: .75rem; border-bottom: 1px solid rgba(148,163,184,.35); text-align:right;">Amount</th>
+                  <th style="padding: .75rem; border-bottom: 1px solid rgba(148,163,184,.35);">Date</th>
+                  <th style="padding: .75rem; border-bottom: 1px solid rgba(148,163,184,.35);">Account</th>
+                </tr>
+              </thead>
+              <tbody id="opsBody">
+                <!-- rows injected by JS -->
+              </tbody>
+            </table>
+          </div>
+
+          <div id="opsEmpty" style="display:none; padding: 1rem; color: var(--text-secondary);">
+            No operations found.
+          </div>
+        </div>
+
+        <!-- ✅ EDIT PROFILE -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title"><i class="fa-regular fa-pen-to-square"></i> Edit Profile</div>
+          </div>
+
+          <form id="profileForm" onsubmit="return false;">
+            <div class="form-group">
+              <label class="form-label">Full Name</label>
+              <input id="profileName" type="text" class="form-control" placeholder="Enter your name" />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Username</label>
+              <input id="profileUsername" type="text" class="form-control" placeholder="Enter your username" />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Password</label>
+              <input id="profilePassword" type="password" class="form-control" placeholder="Enter new password" />
+            </div>
+
+            <button type="button" class="btn btn-primary btn-block" onclick="saveProfile()">
+              Save Changes
+            </button>
+          </form>
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <div class="modal-overlay" id="confirmModal">
+    <div class="modal-content">
+      <div class="modal-icon">
+        <i class="fa-solid fa-right-from-bracket"></i>
+      </div>
+      <h3 style="margin-bottom: 0.5rem;">Log Out?</h3>
+      <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">Are you sure you want to log out of your account?</p>
+      <div style="display: flex; gap: 1rem;">
+        <button class="btn btn-block" style="background: #e2e8f0; color: var(--text-primary);" onclick="closeModal()">Cancel</button>
+        <button class="btn btn-danger btn-block" onclick="executeLogout()">Log Out</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script>
+    function toggleSidebar() {
+      document.getElementById('sidebar').classList.toggle('active');
+    }
+
+    function setActive(element) {
+      document.querySelectorAll('.nav-link').forEach(a => a.classList.remove('active'));
+      if (!element.classList.contains('danger')) element.classList.add('active');
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      toast.className = `toast ${type}`;
+      const icon = type === 'success' ? 'fa-circle-check' : 'fa-circle-exclamation';
+
+      toast.innerHTML = `<i class="fa-solid ${icon}"></i><span>${message}</span>`;
+      container.appendChild(toast);
+      toast.offsetHeight;
+
+      setTimeout(() => toast.classList.add('show'), 10);
+      setTimeout(() => {
+        toast.classList.remove('show');
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
+    }
+
+    function confirmLogout(e) {
+      if (e) e.preventDefault();
+      document.getElementById('confirmModal').classList.add('active');
+    }
+
+    function closeModal() {
+      document.getElementById('confirmModal').classList.remove('active');
+    }
+
+    function executeLogout() {
+      // ✅ clear demo identity
+      localStorage.removeItem("role");
+      localStorage.removeItem("fullName");
+      localStorage.removeItem("username");
+      localStorage.removeItem("token"); // just in case old token exists
+      window.location.href = "/login.html";
+    }
+
+    document.getElementById('confirmModal').addEventListener('click', function (e) {
+      if (e.target === this) closeModal();
+    });
+
+    function setNameEverywhere(name) {
+      document.getElementById("userFullName").innerText = name;
+      document.getElementById("cardHolderName").innerText = name;
+
+      const initials = name.split(" ").filter(Boolean).slice(0, 2).map(s => s[0].toUpperCase()).join("");
+      document.getElementById("userAvatar").innerText = initials || "U";
+    }
+
+    // ------------------------------
+    // ✅ Helpers for Operations UI
+    // ------------------------------
+    function escapeHtml(s) {
+      return String(s ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function formatMoney(amount, currency = "TND") {
+      const n = Number(amount);
+      if (!Number.isFinite(n)) return "--.--";
+      const formatted = n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      return `${formatted} ${currency}`;
+    }
+
+    function formatDate(dt) {
+      if (!dt) return "-";
+      const d = new Date(dt);
+      if (isNaN(d.getTime())) return String(dt);
+      return d.toLocaleString();
+    }
+
+    function typeBadge(type) {
+      const t = String(type || "").toUpperCase();
+      const isIn = (t.includes("DEPOSIT") || t.includes("CREDIT"));
+      const isOut = (t.includes("WITHDRAW") || t.includes("DEBIT"));
+
+      const bg = isIn ? "rgba(34,197,94,.12)" : isOut ? "rgba(239,68,68,.12)" : "rgba(59,130,246,.12)";
+      const fg = isIn ? "rgb(34,197,94)" : isOut ? "rgb(239,68,68)" : "rgb(59,130,246)";
+
+      return `<span style="display:inline-flex; padding:.25rem .55rem; border-radius: 999px; background:${bg}; color:${fg}; font-weight:600; font-size:.8rem;">
+        ${escapeHtml(t || "OP")}
+      </span>`;
+    }
+
+    // ✅ DEMO: identify user with X-Username (NO TOKEN)
+    async function loadBalance() {
+      const el = document.getElementById("balanceValueBig");
+      try {
+        el.innerText = "Loading...";
+
+        const username = localStorage.getItem("username") || "";
+        const res = await fetch("/api/user/balance", {
+          headers: { "X-Username": username }
+        });
+
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw data;
+
+        const amount = Number(data.balance);
+        if (!Number.isFinite(amount)) throw { error: "Invalid balance received" };
+
+        const currency = data.currency || "TND";
+        const formatted = amount.toLocaleString(undefined, {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2
+        });
+
+        el.innerText = `${formatted} ${currency}`;
+      } catch (err) {
+        el.innerText = "--.--";
+        showToast(err.error || "Failed to load balance", "error");
+      }
+    }
+
+    // ✅ DEMO: operations by X-Username (NO TOKEN)
+    async function loadOperations() {
+      const meta = document.getElementById("opsMeta");
+      const body = document.getElementById("opsBody");
+      const empty = document.getElementById("opsEmpty");
+      const wrap = document.getElementById("opsTableWrap");
+
+      try {
+        meta.innerText = "Loading operations...";
+        body.innerHTML = "";
+        empty.style.display = "none";
+        wrap.style.display = "block";
+
+        const username = localStorage.getItem("username") || "";
+        const res = await fetch("/api/user/operations", {
+          headers: { "X-Username": username }
+        });
+
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw data;
+
+        // backend ممكن يرجّع: { operations: [...] } أو مباشرة array
+        const ops = Array.isArray(data) ? data : (Array.isArray(data.operations) ? data.operations : []);
+
+        if (!ops.length) {
+          meta.innerText = "0 operations";
+          empty.style.display = "block";
+          wrap.style.display = "none";
+          return;
+        }
+
+        meta.innerText = `${ops.length} operations (showing latest 20)`;
+
+        const limited = ops.slice(0, 20);
+
+        body.innerHTML = limited.map((op, idx) => {
+          const id = op.id ?? op.opId ?? (idx + 1);
+          const type = op.type ?? op.operationType ?? "OP";
+          const amount = op.amount ?? op.montant ?? op.value;
+          const currency = op.currency || "TND";
+          const date = op.date ?? op.timestamp ?? op.createdAt;
+          const account = op.accountNumber ?? op.account ?? "-";
+
+          return `
+            <tr style="border-bottom: 1px solid rgba(148,163,184,.25);">
+              <td style="padding: .75rem; font-weight: 700;">${escapeHtml(id)}</td>
+              <td style="padding: .75rem;">${typeBadge(type)}</td>
+              <td style="padding: .75rem; text-align: right; font-weight: 700;">${escapeHtml(formatMoney(amount, currency))}</td>
+              <td style="padding: .75rem;">${escapeHtml(formatDate(date))}</td>
+              <td style="padding: .75rem;">${escapeHtml(account)}</td>
+            </tr>
+          `;
+        }).join("");
+      } catch (err) {
+        meta.innerText = "Failed to load operations";
+        body.innerHTML = "";
+        empty.style.display = "block";
+        wrap.style.display = "none";
+        showToast(err.error || "Failed to load operations", "error");
+      }
+    }
+
+    // ✅ DEMO: update profile with X-Username (NO TOKEN)
+    async function saveProfile() {
+      const name = document.getElementById("profileName").value.trim();
+      const username = document.getElementById("profileUsername").value.trim();
+      const password = document.getElementById("profilePassword").value;
+
+      if (!name || !username || !password) {
+        showToast("Please fill all fields", "error");
+        return;
+      }
+
+      try {
+        const currentUsername = localStorage.getItem("username") || "";
+
+        const res = await fetch("/api/user/profile", {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+            "X-Username": currentUsername
+          },
+          body: JSON.stringify({ name, username, password })
+        });
+
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          showToast(data.error || "Update failed", "error");
+          return;
+        }
+
+        // ✅ update localStorage identity (username can change)
+        localStorage.setItem("fullName", name);
+        localStorage.setItem("username", username);
+
+        setNameEverywhere(name);
+        showToast("Profile updated successfully", "success");
+
+        // reload balance + operations just in case
+        await loadBalance();
+        await loadOperations();
+      } catch (e) {
+        showToast("Server error", "error");
+      }
+    }
+
+    (async function init() {
+      const fullName = localStorage.getItem("fullName");
+      if (fullName) {
+        setNameEverywhere(fullName);
+        document.getElementById("profileName").value = fullName;
+      }
+
+      // prefill username if exists
+      const u = localStorage.getItem("username");
+      if (u) document.getElementById("profileUsername").value = u;
+
+      await loadBalance();
+      await loadOperations();
+
+      setInterval(loadBalance, BALANCE_REFRESH_MS);
+      setInterval(loadOperations, OPS_REFRESH_MS);
+    })();
+  </script>
+</body>
+</html>

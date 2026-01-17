@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard | BankJCT</title>
+
+  <!-- Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <!-- ✅ Global CSS (correct path) -->
+  <link rel="stylesheet" href="/css/bankjct-global.css">
+</head>
+
+<body>
+
+  <div class="dashboard-layout">
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <i class="fa-solid fa-building-columns"></i>
+        <span>BankJCT</span>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a href="#addAccount" class="nav-link active" onclick="setActive(this)">
+          <i class="fa-solid fa-user-plus"></i>
+          <span>Add Account</span>
+        </a>
+        <a href="#addOperation" class="nav-link" onclick="setActive(this)">
+          <i class="fa-solid fa-money-bill-transfer"></i>
+          <span>Add Operation</span>
+        </a>
+        <a href="#viewBalance" class="nav-link" onclick="setActive(this)">
+          <i class="fa-solid fa-chart-line"></i>
+          <span>View Balance</span>
+        </a>
+        <a href="#deleteAccount" class="nav-link" onclick="setActive(this)">
+          <i class="fa-solid fa-user-xmark"></i>
+          <span>Delete Account</span>
+        </a>
+        <a href="#deleteOperation" class="nav-link" onclick="setActive(this)">
+          <i class="fa-solid fa-trash-can"></i>
+          <span>Delete Operation</span>
+        </a>
+        <a href="#logout" class="nav-link danger" onclick="confirmLogout(event)">
+          <i class="fa-solid fa-right-from-bracket"></i>
+          <span>Logout</span>
+        </a>
+      </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+      <!-- Top Navbar -->
+      <header class="top-navbar">
+        <button class="menu-toggle" onclick="toggleSidebar()">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+
+        <h2 style="font-size: 1.25rem; margin: 0;">Admin Panel</h2>
+
+        <div class="navbar-right">
+          <div style="position: relative; cursor: pointer;">
+            <i class="fa-regular fa-bell" style="font-size: 1.2rem; color: var(--text-secondary);"></i>
+            <span style="position: absolute; top: -5px; right: -5px; width: 8px; height: 8px; background: var(--danger-color); border-radius: 50%;"></span>
+          </div>
+          <div class="user-profile">
+            <div style="text-align: right;">
+              <div style="font-weight: 600; font-size: 0.9rem;">Administrator</div>
+              <div style="font-size: 0.8rem; color: var(--text-secondary);">System Admin</div>
+            </div>
+            <div class="avatar" style="background: var(--danger-gradient);">AD</div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Content Body -->
+      <div class="content-body">
+
+        <div style="margin-bottom: 2rem;">
+          <h1 style="font-size: 1.75rem;">System Overview</h1>
+          <p style="color: var(--text-secondary);">Manage accounts and operations securely.</p>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 1.5rem;">
+
+          <!-- Add Account -->
+          <div class="card" id="addAccount">
+            <div class="card-header">
+              <div class="card-title"><i class="fa-solid fa-user-plus"></i> Add Account / User</div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">ID</label>
+              <div class="input-with-icon">
+                <i class="fa-solid fa-id-card"></i>
+                <input id="newId" type="number" class="form-control" placeholder="Enter ID">
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Name</label>
+              <div class="input-with-icon">
+                <i class="fa-regular fa-user"></i>
+                <input id="newName" type="text" class="form-control" placeholder="Enter name">
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Username</label>
+              <div class="input-with-icon">
+                <i class="fa-regular fa-user"></i>
+                <input id="newUsername" type="text" class="form-control" placeholder="Enter username">
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Password</label>
+              <div class="input-with-icon">
+                <i class="fa-solid fa-lock"></i>
+                <input id="newPassword" type="password" class="form-control" placeholder="Enter password">
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Account Number</label>
+              <div class="input-with-icon">
+                <i class="fa-solid fa-id-card"></i>
+                <input id="newAccountNumber" type="number" class="form-control" placeholder="Enter account number">
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Initial Balance</label>
+              <div class="input-with-icon">
+                <i class="fa-solid fa-wallet"></i>
+                <input id="newBalance" type="number" class="form-control" placeholder="0.00">
+              </div>
+            </div>
+
+            <button class="btn btn-primary btn-block" onclick="createAccountUser()">
+              <i class="fa-solid fa-plus"></i> Add Account
+            </button>
+          </div>
+
+          <!-- Add Operation (REAL) -->
+          <div class="card" id="addOperation">
+            <div class="card-header">
+              <div class="card-title"><i class="fa-solid fa-money-bill-transfer"></i> Add Operation</div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Account ID</label>
+              <div class="input-with-icon">
+                <i class="fa-solid fa-id-card"></i>
+                <input id="opAccount" type="text" class="form-control" placeholder="Enter Account ID">
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Operation Type</label>
+              <div class="input-with-icon">
+                <i class="fa-solid fa-list"></i>
+                <select id="opType" class="form-control" style="padding-left: 2.75rem;">
+                  <option value="deposit">Deposit</option>
+                  <option value="withdraw">Withdraw</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Amount</label>
+              <div class="input-with-icon">
+                <i class="fa-solid fa-dollar-sign"></i>
+                <input id="opAmount" type="number" class="form-control" placeholder="0.00">
+              </div>
+            </div>
+
+            <button class="btn btn-primary btn-block" onclick="doOperation(document.getElementById('opType').value)">
+              <i class="fa-solid fa-check"></i> Add Operation
+            </button>
+          </div>
+
+          <!-- View Balance (REAL) -->
+          <div class="card" id="viewBalance">
+            <div class="card-header">
+              <div class="card-title"><i class="fa-solid fa-chart-line"></i> View Balance</div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Account ID</label>
+              <div class="input-with-icon">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input id="balanceAccount" type="text" class="form-control" placeholder="Enter Account ID">
+              </div>
+            </div>
+
+            <button class="btn btn-primary btn-block" onclick="viewBalance()">
+              <i class="fa-solid fa-eye"></i> View Balance
+            </button>
+
+            <div id="balanceResult" style="margin-top: 1.5rem; padding: 1rem; background: rgba(0,0,0,0.03); border-radius: var(--border-radius-md); text-align: center; display: none;">
+              <div style="font-size: 0.9rem; color: var(--text-secondary);">Current Balance</div>
+              <div id="balanceValue" style="font-size: 1.5rem; font-weight: 700; color: var(--accent-color);">--</div>
+            </div>
+          </div>
+
+          <!-- Delete Account (REAL) -->
+          <div class="card" id="deleteAccount">
+            <div class="card-header">
+              <div class="card-title"><i class="fa-solid fa-user-xmark"></i> Delete Account</div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Account ID</label>
+              <div class="input-with-icon">
+                <i class="fa-solid fa-id-card"></i>
+                <input id="deleteAccountId" type="text" class="form-control" placeholder="Enter Account ID">
+              </div>
+            </div>
+
+            <div style="background: rgba(239, 68, 68, 0.1); color: var(--danger-color); padding: 0.75rem; border-radius: var(--border-radius-sm); font-size: 0.85rem; margin-bottom: 1rem;">
+              <i class="fa-solid fa-triangle-exclamation"></i> Warning: This action cannot be undone.
+            </div>
+
+            <button class="btn btn-danger btn-block" onclick="confirmDeleteAccount()">
+              <i class="fa-solid fa-trash"></i> Delete Account
+            </button>
+          </div>
+
+          <!-- Delete Operation (REAL) -->
+          <div class="card" id="deleteOperation">
+            <div class="card-header">
+              <div class="card-title"><i class="fa-solid fa-trash-can"></i> Delete Operation</div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Operation ID</label>
+              <div class="input-with-icon">
+                <i class="fa-solid fa-hashtag"></i>
+                <input id="deleteOperationId" type="text" class="form-control" placeholder="Enter Operation ID">
+              </div>
+            </div>
+
+            <button class="btn btn-danger btn-block" onclick="confirmDeleteOperation()">
+              <i class="fa-solid fa-trash"></i> Delete Operation
+            </button>
+          </div>
+
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Confirmation Modal -->
+  <div class="modal-overlay" id="confirmModal">
+    <div class="modal-content">
+      <div class="modal-icon">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+      </div>
+      <h3 id="modalTitle" style="margin-bottom: 0.5rem;">Confirm Action</h3>
+      <p id="modalDesc" style="color: var(--text-secondary); margin-bottom: 1.5rem;">Are you sure you want to proceed?</p>
+      <div style="display: flex; gap: 1rem;">
+        <button class="btn btn-block" style="background: #e2e8f0; color: var(--text-primary);" onclick="closeModal()">Cancel</button>
+        <button class="btn btn-danger btn-block" onclick="executeAction()">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script>
+    // Sidebar Toggle
+    function toggleSidebar() {
+      document.getElementById('sidebar').classList.toggle('active');
+    }
+
+    // Set Active Link
+    function setActive(element) {
+      document.querySelectorAll('.nav-link').forEach(a => a.classList.remove('active'));
+      if (!element.classList.contains('danger')) element.classList.add('active');
+    }
+
+    // Toast Notification
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      toast.className = `toast ${type}`;
+
+      const icon = type === 'success' ? 'fa-circle-check' : 'fa-circle-exclamation';
+
+      toast.innerHTML = `
+        <i class="fa-solid ${icon}"></i>
+        <span>${message}</span>
+      `;
+
+      container.appendChild(toast);
+      toast.offsetHeight;
+
+      setTimeout(() => toast.classList.add('show'), 10);
+
+      setTimeout(() => {
+        toast.classList.remove('show');
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
+    }
+
+    function simulateAction(msg, type) {
+      showToast(msg, type);
+    }
+
+    // Modal Logic
+    let currentAction = null;
+
+    function confirmAction(title, desc) {
+      document.getElementById('modalTitle').innerText = title;
+      document.getElementById('modalDesc').innerText = desc;
+      document.getElementById('confirmModal').classList.add('active');
+
+      currentAction = () => {
+        showToast(desc, 'error');
+        closeModal();
+      };
+    }
+
+    function confirmLogout(e) {
+      if (e) e.preventDefault();
+
+      document.getElementById('modalTitle').innerText = 'Log Out';
+      document.getElementById('modalDesc').innerText = 'Are you sure you want to log out?';
+      document.getElementById('confirmModal').classList.add('active');
+
+      currentAction = () => {
+        window.location.href = "/login.html";
+      };
+    }
+
+    function closeModal() {
+      document.getElementById('confirmModal').classList.remove('active');
+    }
+
+    function executeAction() {
+      if (currentAction) currentAction();
+    }
+
+    document.getElementById('confirmModal').addEventListener('click', function (e) {
+      if (e.target === this) closeModal();
+    });
+
+    // ==========================
+    // ✅ DELETE ACCOUNT (REAL)
+    // ==========================
+    function confirmDeleteAccount() {
+      const acc = document.getElementById("deleteAccountId").value.trim();
+      if (!acc) { showToast("Enter Account ID", "error"); return; }
+
+      document.getElementById('modalTitle').innerText = 'Delete Account';
+      document.getElementById('modalDesc').innerText = `Delete account ${acc} and all its operations?`;
+      document.getElementById('confirmModal').classList.add('active');
+
+      currentAction = async () => {
+        try {
+          const res = await fetch(`/api/admin/accounts/${encodeURIComponent(acc)}`, {
+            method: "DELETE"
+          });
+
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) {
+            showToast(data.error || `Error (${res.status})`, "error");
+            closeModal();
+            return;
+          }
+
+          showToast(data.message || "Account deleted", "success");
+          document.getElementById("deleteAccountId").value = "";
+          closeModal();
+        } catch (e) {
+          showToast("Server not reachable", "error");
+          closeModal();
+        }
+      };
+    }
+
+    // ==========================
+    // ✅ DELETE OPERATION (REAL)
+    // ==========================
+    function confirmDeleteOperation() {
+      const opId = document.getElementById("deleteOperationId").value.trim();
+      if (!opId) { showToast("Enter Operation ID", "error"); return; }
+
+      document.getElementById('modalTitle').innerText = 'Delete Operation';
+      document.getElementById('modalDesc').innerText = `Delete operation ${opId}?`;
+      document.getElementById('confirmModal').classList.add('active');
+
+      currentAction = async () => {
+        try {
+          const res = await fetch(`/api/admin/operations/${encodeURIComponent(opId)}`, {
+            method: "DELETE"
+          });
+
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) {
+            showToast(data.error || `Error (${res.status})`, "error");
+            closeModal();
+            return;
+          }
+
+          showToast(data.message || "Operation deleted", "success");
+          document.getElementById("deleteOperationId").value = "";
+          closeModal();
+        } catch (e) {
+          showToast("Server not reachable", "error");
+          closeModal();
+        }
+      };
+    }
+
+    // ==========================
+    // ✅ REAL API CALLS (ADMIN)
+    // ==========================
+
+    async function viewBalance() {
+      const acc = document.getElementById("balanceAccount").value.trim();
+      if (!acc) { showToast("Enter Account ID", "error"); return; }
+
+      try {
+        const res = await fetch(`/api/admin/accounts/${encodeURIComponent(acc)}/balance`);
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) { showToast(data.error || `Error (${res.status})`, "error"); return; }
+
+        document.getElementById("balanceResult").style.display = "block";
+        document.getElementById("balanceValue").innerText = data.balance;
+        showToast("Balance retrieved", "success");
+      } catch (e) {
+        showToast("Server not reachable", "error");
+      }
+    }
+
+    async function doOperation(type) {
+      const acc = document.getElementById("opAccount").value.trim();
+      const amount = Number(document.getElementById("opAmount").value);
+
+      if (!acc) { showToast("Enter Account ID", "error"); return; }
+      if (!amount || amount <= 0) { showToast("Enter valid amount", "error"); return; }
+
+      try {
+        const res = await fetch(`/api/admin/accounts/${encodeURIComponent(acc)}/${type}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ amount })
+        });
+
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) { showToast(data.error || `Error (${res.status})`, "error"); return; }
+
+        showToast(data.message || "Done", "success");
+      } catch (e) {
+        showToast("Server not reachable", "error");
+      }
+    }
+
+    // ✅ FIX: ADD THIS FUNCTION (NO SECURITY)
+    async function createAccountUser() {
+      const id = Number(document.getElementById("newId").value);
+      const name = document.getElementById("newName").value.trim();
+      const username = document.getElementById("newUsername").value.trim();
+      const password = document.getElementById("newPassword").value;
+      const accountNumber = Number(document.getElementById("newAccountNumber").value);
+      const balance = Number(document.getElementById("newBalance").value);
+
+      // basic validation
+      if (!id || id <= 0) { showToast("Enter valid ID", "error"); return; }
+      if (!name) { showToast("Enter name", "error"); return; }
+      if (!username) { showToast("Enter username", "error"); return; }
+      if (!password) { showToast("Enter password", "error"); return; }
+      if (!accountNumber || accountNumber <= 0) { showToast("Enter valid account number", "error"); return; }
+      if (Number.isNaN(balance) || balance < 0) { showToast("Enter valid balance", "error"); return; }
+
+      try {
+        const res = await fetch("/api/admin/accounts", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id, name, username, password, accountNumber, balance })
+        });
+
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          showToast(data.error || `Error (${res.status})`, "error");
+          return;
+        }
+
+        showToast(data.message || "Account created", "success");
+
+        // reset inputs
+        ["newId","newName","newUsername","newPassword","newAccountNumber","newBalance"]
+          .forEach(id => document.getElementById(id).value = "");
+
+      } catch (e) {
+        showToast("Server not reachable", "error");
+      }
+    }
+  </script>
+
+</body>
+</html>

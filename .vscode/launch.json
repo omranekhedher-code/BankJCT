@@ -1,0 +1,14 @@
+{
+    "configurations": [
+        {
+            "type": "java",
+            "name": "Spring Boot-Main<BMS>",
+            "request": "launch",
+            "cwd": "${workspaceFolder}",
+            "mainClass": "application.Main",
+            "projectName": "BMS",
+            "args": "",
+            "envFile": "${workspaceFolder}/.env"
+        }
+    ]
+}

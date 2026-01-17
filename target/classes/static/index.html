@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BankJCT | Secure Banking Platform</title>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Global CSS -->
+    <link rel="stylesheet" href="bankjct-global.css">
+    
+    <style>
+        /* Landing Page Specific Styles */
+        body {
+            overflow-x: hidden;
+        }
+
+        /* Hero Section */
+        .landing-hero {
+            min-height: 90vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            padding: 2rem;
+            margin-top: -70px; /* Offset navbar height for full screen feel if needed, but sticky navbar is better */
+            padding-top: 100px; /* Account for sticky navbar */
+        }
+
+        /* Ambient Background Blobs (matching Login page) */
+        .landing-hero::before, .landing-hero::after {
+            content: '';
+            position: absolute;
+            width: 600px;
+            height: 600px;
+            border-radius: 50%;
+            filter: blur(80px);
+            z-index: -1;
+            opacity: 0.5;
+            animation: float 10s ease-in-out infinite alternate;
+        }
+
+        .landing-hero::before {
+            background: rgba(30, 58, 138, 0.15); /* Primary color low opacity */
+            top: -10%;
+            right: -10%;
+        }
+
+        .landing-hero::after {
+            background: rgba(139, 92, 246, 0.15); /* Purple/Secondary low opacity */
+            bottom: -10%;
+            left: -10%;
+        }
+
+        @keyframes float {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(20px, 40px); }
+        }
+
+        .hero-content {
+            text-align: center;
+            max-width: 800px;
+            z-index: 1;
+        }
+
+        .hero-title {
+            font-family: 'Poppins', sans-serif;
+            font-size: 3.5rem;
+            font-weight: 800;
+            line-height: 1.2;
+            margin-bottom: 1.5rem;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -1px;
+        }
+
+        .hero-subtitle {
+            font-size: 1.25rem;
+            color: var(--text-secondary);
+            margin-bottom: 2.5rem;
+            line-height: 1.6;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+        }
+
+        .hero-card-visual {
+            margin-top: 4rem;
+            position: relative;
+            perspective: 1000px;
+        }
+
+        /* Features Section */
+        .features-section {
+            padding: 6rem 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 4rem;
+        }
+
+        .section-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .feature-icon {
+            width: 64px;
+            height: 64px;
+            border-radius: var(--border-radius-lg);
+            background: rgba(59, 130, 246, 0.1);
+            color: var(--primary-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.75rem;
+            margin-bottom: 1.5rem;
+            transition: var(--transition-normal);
+        }
+
+        .card:hover .feature-icon {
+            background: var(--primary-gradient);
+            color: white;
+            transform: scale(1.1) rotate(5deg);
+        }
+
+        /* Stats Section */
+        .stats-section {
+            background: var(--bg-sidebar); /* Dark background */
+            color: white;
+            padding: 4rem 2rem;
+            text-align: center;
+        }
+
+        .stats-grid {
+            max-width: 1000px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 3rem;
+        }
+
+        .stat-number {
+            font-size: 3rem;
+            font-weight: 800;
+            color: var(--accent-cyan);
+            margin-bottom: 0.5rem;
+        }
+
+        /* Footer */
+        .landing-footer {
+            background: white;
+            padding: 3rem 2rem;
+            border-top: 1px solid rgba(0,0,0,0.05);
+            text-align: center;
+            color: var(--text-secondary);
+        }
+
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .footer-links a:hover {
+            color: var(--primary-color);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero-title { font-size: 2.5rem; }
+            .hero-subtitle { font-size: 1.1rem; }
+            .hero-buttons { flex-direction: column; }
+            .stats-grid { gap: 2rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navbar -->
+    <header class="top-navbar" style="position: sticky; top: 0; width: 100%; padding: 0 5%; justify-content: space-between;">
+        <div style="font-size: 1.5rem; font-weight: 700; color: var(--primary-color); display: flex; align-items: center; gap: 10px;">
+            <i class="fa-solid fa-building-columns"></i>
+            <span>BankJCT</span>
+        </div>
+        
+        <div style="display: flex; gap: 1rem; align-items: center;">
+            <a href="login.html" class="btn btn-primary">
+                Login <i class="fa-solid fa-arrow-right-to-bracket"></i>
+            </a>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="landing-hero">
+        <div class="hero-content">
+            <div style="display: inline-block; padding: 0.5rem 1rem; background: rgba(59, 130, 246, 0.1); color: var(--primary-color); border-radius: 20px; font-weight: 600; font-size: 0.9rem; margin-bottom: 1.5rem;">
+                ✨ The Future of Banking is Here
+            </div>
+            
+            <h1 class="hero-title">Banking Made Simple, <br>Secure & Modern.</h1>
+            
+            <p class="hero-subtitle">
+                Experience the next generation of financial management with BankJCT. 
+                Secure transactions, real-time insights, and total control for admins and users.
+            </p>
+            
+            <div class="hero-buttons">
+                <a href="login.html" class="btn btn-primary" style="padding: 1rem 2.5rem; font-size: 1.1rem;">
+                    Access Dashboard
+                </a>
+                <a href="#features" class="btn" style="background: white; border: 1px solid #e2e8f0; color: var(--text-primary); padding: 1rem 2.5rem; font-size: 1.1rem;">
+                    Learn More
+                </a>
+            </div>
+
+            <!-- Visual Element (Glass Card) -->
+            <div class="hero-card-visual">
+                <div class="bank-card" style="margin: 0 auto; box-shadow: 0 20px 50px rgba(0,0,0,0.15);">
+                    <div class="chip"></div>
+                    <div style="position: absolute; top: 1.5rem; right: 1.5rem; font-size: 1.5rem; font-weight: 700; font-style: italic;">VISA</div>
+                    <div class="card-number">**** **** **** 8842</div>
+                    <div class="card-footer">
+                        <div>
+                            <div class="label">Card Holder</div>
+                            <div class="value">BankJCT User</div>
+                        </div>
+                        <div>
+                            <div class="label">Expires</div>
+                            <div class="value">09/29</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="features-section">
+        <div class="section-header">
+            <h2 class="section-title">Why Choose BankJCT?</h2>
+            <p style="color: var(--text-secondary); max-width: 600px; margin: 0 auto; font-size: 1.1rem;">
+                We provide a comprehensive ecosystem designed for efficiency, security, and ease of use.
+            </p>
+        </div>
+        
+        <div class="features-grid">
+            <!-- Feature 1 -->
+            <div class="card">
+                <div class="feature-icon">
+                    <i class="fa-solid fa-shield-halved"></i>
+                </div>
+                <h3 style="margin-bottom: 0.75rem;">Enterprise Security</h3>
+                <p style="color: var(--text-secondary); line-height: 1.6;">
+                    Your data is protected with military-grade encryption and real-time fraud monitoring systems.
+                </p>
+            </div>
+
+            <!-- Feature 2 -->
+            <div class="card">
+                <div class="feature-icon">
+                    <i class="fa-solid fa-bolt"></i>
+                </div>
+                <h3 style="margin-bottom: 0.75rem;">Instant Transactions</h3>
+                <p style="color: var(--text-secondary); line-height: 1.6;">
+                    Experience lightning-fast deposits and withdrawals. Send and receive money in seconds.
+                </p>
+            </div>
+
+            <!-- Feature 3 -->
+            <div class="card">
+                <div class="feature-icon">
+                    <i class="fa-solid fa-chart-pie"></i>
+                </div>
+                <h3 style="margin-bottom: 0.75rem;">Smart Analytics</h3>
+                <p style="color: var(--text-secondary); line-height: 1.6;">
+                    Gain valuable insights into your spending habits with our intuitive dashboard charts.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Stats Section -->
+    <section class="stats-section">
+        <div class="stats-grid">
+            <div>
+                <div class="stat-number">50K+</div>
+                <div style="color: var(--text-sidebar);">Active Users</div>
+            </div>
+            <div>
+                <div class="stat-number">$2B+</div>
+                <div style="color: var(--text-sidebar);">Transactions Processed</div>
+            </div>
+            <div>
+                <div class="stat-number">99.9%</div>
+                <div style="color: var(--text-sidebar);">Uptime Guarantee</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="landing-footer">
+        <div style="margin-bottom: 2rem;">
+            <i class="fa-solid fa-building-columns" style="font-size: 2rem; color: var(--primary-color); margin-bottom: 1rem;"></i>
+            <h3 style="font-weight: 700; color: var(--text-primary);">BankJCT</h3>
+        </div>
+        
+        <div class="footer-links">
+            <a href="#">About Us</a>
+            <a href="#">Features</a>
+            <a href="#">Security</a>
+            <a href="#">Terms of Service</a>
+            <a href="#">Privacy Policy</a>
+        </div>
+        
+        <p>&copy; 2026 BankJCT. All rights reserved.</p>
+    </footer>
+
+</body>
+</html>

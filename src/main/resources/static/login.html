@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login | BankJCT</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="/css/bankjct-global.css">
+</head>
+
+<body class="login-page">
+
+  <div class="login-card">
+    <div class="login-logo">
+      <i class="fa-solid fa-building-columns"></i>
+      BankJCT
+    </div>
+
+    <h2 style="margin-bottom: 0.5rem; font-size: 1.5rem;">Welcome Back</h2>
+    <p style="color: var(--text-secondary); margin-bottom: 2rem;">Sign in to continue to your dashboard</p>
+
+    <form onsubmit="return false;">
+      <div class="form-group" style="text-align: left;">
+        <label class="form-label" for="username">Username</label>
+        <div class="input-with-icon">
+          <i class="fa-regular fa-user"></i>
+          <input type="text" id="username" class="form-control" placeholder="Enter your username" required>
+        </div>
+      </div>
+
+      <div class="form-group" style="text-align: left;">
+        <label class="form-label" for="password">Password</label>
+        <div class="input-with-icon">
+          <i class="fa-solid fa-lock"></i>
+          <input type="password" id="password" class="form-control" placeholder="Enter your password" required>
+        </div>
+      </div>
+
+      <button type="button" onclick="login()" class="btn btn-primary btn-block">
+        Sign In <i class="fa-solid fa-arrow-right" style="margin-left: 5px;"></i>
+      </button>
+
+      <div style="margin-top: 1.5rem; font-size: 0.9rem; color: var(--text-secondary);">
+        <a href="#" style="color: var(--primary-color); font-weight: 500;">Forgot Password?</a>
+      </div>
+    </form>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script>
+    async function login() {
+      const username = document.getElementById('username').value.trim();
+      const password = document.getElementById('password').value;
+
+      if (!username || !password) {
+        alert("Username and password are required");
+        return;
+      }
+
+      let res, raw = "", data = {};
+      try {
+        res = await fetch("/api/auth/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ username, password })
+        });
+
+        raw = await res.text();
+        try { data = raw ? JSON.parse(raw) : {}; } catch (e) { data = { error: raw || "Server error" }; }
+
+      } catch (e) {
+        alert("Server not reachable");
+        return;
+      }
+
+      if (!res.ok) {
+        alert(data.error || ("Login failed: " + res.status));
+        console.log("LOGIN ERROR STATUS:", res.status);
+        console.log("LOGIN ERROR BODY:", raw);
+        return;
+      }
+
+      // ✅ DEMO MODE: no token needed for user dashboard
+      localStorage.setItem("username", username);
+      localStorage.setItem("role", data.role || (username === "admin" ? "ADMIN" : "USER"));
+      localStorage.setItem("fullName", data.name || data.fullName || username);
+
+      // optional
+      if (data.token) localStorage.setItem("token", data.token);
+
+      if (username === "admin" || data.role === "ADMIN") {
+        window.location.href = "/dashboard_admin.html";
+      } else {
+        window.location.href = "/dashboard_user.html";
+      }
+    }
+  </script>
+</body>
+</html>
